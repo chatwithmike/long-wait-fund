@@ -6,8 +6,8 @@ sponsorship and offers a paid (simulated) profile check-up. All inference runs i
 Live demo: https://chatwithmike.github.io/long-wait-fund/
 
 The shipped model is trained on the PetFinder.my Adoption Prediction data. Tested on rescuers it
-had never seen, it scores AUC 0.753 for waits of 100+ days (logistic regression: 0.696). Full
-numbers are in `reports/metrics.json`. The demo animals are invented and payments are simulated.
+had never seen, it scores AUC of about 0.75 for waits of 100+ days (logistic regression: 0.70). Full
+numbers are in `reports/metrics.json`; other library versions split the folds a little differently. The demo animals are invented and payments are simulated.
 
 To see the site with the shipped model, only the last command below is needed. The ones before it
 build a stand-in model from synthetic data; anything named `_PLACEHOLDER` is meaningless.

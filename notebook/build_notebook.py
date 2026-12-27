@@ -20,7 +20,8 @@ import pandas as pd
 if os.environ.get("LWF_DATA"):
     DATA = Path(os.environ["LWF_DATA"])
 else:
-    found = sorted(p for p in Path("/kaggle/input").rglob("train.csv") if "adoption" in str(p).lower())
+    here = "petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv"
+    found = [p for p in (Path("/kaggle/input/competitions") / here, Path("/kaggle/input") / here) if p.exists()]
     assert found, "Attach the hackathon data to this notebook"
     DATA = found[0]
 print(DATA)'''
