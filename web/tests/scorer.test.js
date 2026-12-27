@@ -11,6 +11,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(web, file), "utf8"))
 // Same choice as app.js: real files win, otherwise PLACEHOLDER.
 const suffix = fs.existsSync(path.join(web, "model/model.json")) ? "" : "_PLACEHOLDER";
 const model = read(`model/model${suffix}.json`);
+const feedModel = read(`model/feed_model${suffix}.json`);
 const spec = read(`model/feature_spec${suffix}.json`);
 const fixture = read(`tests/fixtures/predictions${suffix}.json`);
 
@@ -23,6 +24,25 @@ test("browser probabilities match LightGBM to within 1e-6", () => {
   for (const row of fixture.rows) {
     const probs = Scorer.predictProba(model, row.features);
     probs.forEach((p, i) => assert.ok(Math.abs(p - row.probs[i]) < 1e-6, `${p} vs ${row.probs[i]}`));
+  }
+});
+
+test("the feed model matches LightGBM and ignores a stripped listing", () => {
+  for (const row of fixture.rows) {
+    const result = Scorer.score(feedModel, spec, row.profile);
+    result.probs.forEach((p, i) => assert.ok(Math.abs(p - row.feed_probs[i]) < 1e-6));
+    const stripped = Object.assign({}, row.profile, {
+      PhotoAmt: 0, VideoAmt: 0, Fee: 3000, Name: "", Description: "", Vaccinated: 2, Dewormed: 2, Sterilized: 2 });
+    assert.deepStrictEqual(Scorer.score(feedModel, spec, stripped).probs, result.probs);
+  }
+});
+
+test("reasons are sorted, limited and never lengthen a typical listing", () => {
+  assert.deepStrictEqual(Advisor.reasons(feedModel, spec, spec.defaults), []);
+  for (const row of fixture.rows) {
+    const list = Advisor.reasons(feedModel, spec, row.profile);
+    assert.ok(list.length <= 2);
+    list.forEach((r, i) => assert.ok(r.days >= 1 && (i === 0 || r.days <= list[i - 1].days)));
   }
 });
 

@@ -14,7 +14,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from export import export_model
-from features import CATEGORICAL, COLUMNS, FEATURES, MIXED_BREED, featurize, profiles
+from features import CATEGORICAL, COLUMNS, FEATURES, FEED_FEATURES, MIXED_BREED, featurize, profiles
 from make_placeholder_data import make
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,11 +47,16 @@ def is_placeholder(df, path):
 
 
 def train_lgbm(x, y, rounds, seed):
-    return lgb.train(dict(PARAMS, seed=seed), lgb.Dataset(x, label=y, feature_name=FEATURES), rounds)
+    return lgb.train(dict(PARAMS, seed=seed), lgb.Dataset(x, label=y, feature_name=list(x.columns)), rounds)
 
 
 def fit_lgbm(x_train, y_train, x_test, rounds, seed):
     return train_lgbm(x_train, y_train, rounds, seed).predict(x_test)
+
+
+def fit_feed(x_train, y_train, x_test, rounds, seed):
+    """The sponsor feed's model: only facts a lister cannot make worse on purpose."""
+    return fit_lgbm(x_train[FEED_FEATURES], y_train, x_test[FEED_FEATURES], rounds, seed)
 
 
 def fit_logistic(x_train, y_train, x_test, rounds, seed):
@@ -228,6 +233,7 @@ def main(argv=None):
         "majority_class": metrics(y, *majority(y, groups, args.seed)),
         "logistic_regression": metrics(y, *cross_validate(x, y, groups, fit_logistic, args.rounds, args.seed)),
         "lightgbm": metrics(y, *cross_validate(x, y, groups, fit_lgbm, args.rounds, args.seed)),
+        "lightgbm_feed": metrics(y, *cross_validate(x, y, groups, fit_feed, args.rounds, args.seed)),
     }
     report = {
         "placeholder": placeholder,
@@ -239,6 +245,7 @@ def main(argv=None):
         "seed": args.seed,
         "params": PARAMS,
         "features": FEATURES,
+        "feed_features": FEED_FEATURES,
         "class_counts": np.bincount(y, minlength=CLASSES).tolist(),
         "evaluation": "stratified 5-fold grouped by rescuer; QWK thresholds tuned by inner grouped 3-fold on training folds only",
         "models": results,
@@ -246,6 +253,7 @@ def main(argv=None):
     write_json(args.reports_dir / f"metrics{suffix}.json", report, indent=2)
 
     booster = train_lgbm(x, y, args.rounds, args.seed)
+    feed_booster = train_lgbm(x[FEED_FEATURES], y, args.rounds, args.seed)
 
     # The site is public and the contest rules forbid republishing its data, so the demo
     # animals and the browser test rows are always invented, never taken from the data file.
@@ -254,14 +262,16 @@ def main(argv=None):
 
     web = args.web_dir
     write_json(web / "model" / f"model{suffix}.json", export_model(booster, FEATURES, placeholder))
+    write_json(web / "model" / f"feed_model{suffix}.json", export_model(feed_booster, FEED_FEATURES, placeholder))
     write_json(web / "model" / f"feature_spec{suffix}.json", feature_spec(df, args.data, placeholder), indent=1)
     animals = [dict(p, id=f"demo-{i + 1}") for i, p in enumerate(profiles(demo))]
     write_json(web / "demo" / f"animals{suffix}.json",
                {"placeholder": placeholder, "animals": animals}, indent=1)
 
     xs = featurize(sample)
-    rows = [{"profile": p, "features": f, "probs": pr} for p, f, pr in
-            zip(profiles(sample), xs.to_numpy().tolist(), booster.predict(xs).tolist())]
+    rows = [{"profile": p, "features": f, "probs": pr, "feed_probs": fp} for p, f, pr, fp in
+            zip(profiles(sample), xs.to_numpy().tolist(), booster.predict(xs).tolist(),
+                feed_booster.predict(xs[FEED_FEATURES]).tolist())]
     write_json(web / "tests" / "fixtures" / f"predictions{suffix}.json",
                {"placeholder": placeholder, "rows": rows})
 

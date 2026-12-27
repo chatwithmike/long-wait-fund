@@ -44,6 +44,22 @@
     "description_length",
     "description_words"
   ],
+  "feed_features": [
+    "Type",
+    "Age",
+    "Breed1",
+    "Breed2",
+    "Gender",
+    "Color1",
+    "Color2",
+    "Color3",
+    "MaturitySize",
+    "FurLength",
+    "Health",
+    "Quantity",
+    "State",
+    "is_mixed"
+  ],
   "class_counts": [
     410,
     3090,
@@ -355,6 +371,138 @@
             "count": 37,
             "mean_predicted": 0.8259131750730827,
             "observed_rate": 0.8378378378378378
+          }
+        ]
+      }
+    },
+    "lightgbm_feed": {
+      "quadratic_weighted_kappa": {
+        "mean": 0.35991045200584687,
+        "std": 0.019373848210953285,
+        "folds": [
+          0.3528241519894162,
+          0.32838552668905285,
+          0.3873421627192336,
+          0.3684754304943054,
+          0.36252498813722644
+        ]
+      },
+      "accuracy": {
+        "mean": 0.3497049590093702,
+        "std": 0.0064057763002740185,
+        "folds": [
+          0.34342762063227955,
+          0.3490313961255845,
+          0.35537742150968604,
+          0.3422103861517976,
+          0.35847797062750336
+        ]
+      },
+      "auc_waits_100_days": {
+        "mean": 0.726557206903097,
+        "std": 0.01754170249940671,
+        "folds": [
+          0.7319047388792059,
+          0.698235663382272,
+          0.7501066068598956,
+          0.7175199146201919,
+          0.7350191107739199
+        ]
+      },
+      "accuracy_most_likely_class": 0.3724404722203695,
+      "brier_waits_100_days": 0.175245917085785,
+      "calibration_waits_100_days": {
+        "expected_calibration_error": 0.00477378037506605,
+        "bins": [
+          {
+            "bin": [
+              0.0,
+              0.1
+            ],
+            "count": 1524,
+            "mean_predicted": 0.077772111947316,
+            "observed_rate": 0.07611548556430446
+          },
+          {
+            "bin": [
+              0.1,
+              0.2
+            ],
+            "count": 4499,
+            "mean_predicted": 0.15007849805757198,
+            "observed_rate": 0.14892198266281395
+          },
+          {
+            "bin": [
+              0.2,
+              0.3
+            ],
+            "count": 3226,
+            "mean_predicted": 0.2462587250173911,
+            "observed_rate": 0.24147551146931184
+          },
+          {
+            "bin": [
+              0.3,
+              0.4
+            ],
+            "count": 2030,
+            "mean_predicted": 0.34693108487681734,
+            "observed_rate": 0.3482758620689655
+          },
+          {
+            "bin": [
+              0.4,
+              0.5
+            ],
+            "count": 1659,
+            "mean_predicted": 0.4490188658644261,
+            "observed_rate": 0.45027124773960214
+          },
+          {
+            "bin": [
+              0.5,
+              0.6
+            ],
+            "count": 1224,
+            "mean_predicted": 0.5443988602960317,
+            "observed_rate": 0.5236928104575164
+          },
+          {
+            "bin": [
+              0.6,
+              0.7
+            ],
+            "count": 633,
+            "mean_predicted": 0.6430896002028537,
+            "observed_rate": 0.6382306477093207
+          },
+          {
+            "bin": [
+              0.7,
+              0.8
+            ],
+            "count": 174,
+            "mean_predicted": 0.7355192292097985,
+            "observed_rate": 0.6609195402298851
+          },
+          {
+            "bin": [
+              0.8,
+              0.9
+            ],
+            "count": 23,
+            "mean_predicted": 0.8309775605350431,
+            "observed_rate": 0.7391304347826086
+          },
+          {
+            "bin": [
+              0.9,
+              1.0
+            ],
+            "count": 1,
+            "mean_predicted": 0.9055700480022171,
+            "observed_rate": 1.0
           }
         ]
       }

@@ -46,10 +46,10 @@ plt.tight_layout(); plt.show()'''
 
 ERRORS = '''x, y = featurize(df), df["AdoptionSpeed"].to_numpy().astype(int)
 groups = df["RescuerID"].astype(str).to_numpy()
-proba, label, _ = train.cross_validate(x, y, groups, train.fit_lgbm, 300, 42)
+proba, label, _ = train.cross_validate(x, y, groups, train.fit_feed, 300, 42)
 waits, chance = (y == 4).astype(int), proba[:, 4]
 
-bins = report["models"]["lightgbm"]["calibration_waits_100_days"]["bins"]
+bins = report["models"]["lightgbm_feed"]["calibration_waits_100_days"]["bins"]
 plt.figure(figsize=(4.5, 4))
 plt.plot([0, 1], [0, 1], "--", color="gray")
 plt.plot([b["mean_predicted"] for b in bins], [b["observed_rate"] for b in bins], marker="o")
@@ -70,15 +70,33 @@ print(pd.DataFrame(rows).round(3).to_string(index=False))
 print()
 print(pd.crosstab(pd.Series(y, name="Actual"), pd.Series(label, name="Predicted")).to_string())'''
 
-RANKING = '''order = np.argsort(-chance)
-rng = np.random.default_rng(0)
+GAMING = '''from features import FEED_FEATURES
+
+emptied = x.assign(PhotoAmt=0, VideoAmt=0, has_name=0, description_length=0, description_words=0)
+rows, honest_scores = [], {}
+for name, columns in [("Every listing fact", FEATURES), ("Sponsor feed model", FEED_FEATURES)]:
+    honest, cheating = np.zeros(len(y)), np.zeros(len(y))
+    for a, b in train.split(y, groups, 5, 42):
+        model = train.train_lgbm(x.iloc[a][columns], y[a], 300, 42)
+        honest[b] = model.predict(x.iloc[b][columns])[:, 4]
+        cheating[b] = model.predict(emptied.iloc[b][columns])[:, 4]
+    line = np.sort(honest)[-int(len(y) * 0.10)]
+    outside = honest < line
+    honest_scores[name] = honest
+    rows.append({"Ranking model": name, "Mean chance, honest": honest.mean(), "Mean chance, emptied": cheating.mean(),
+                 "Cheats reaching top 10%": (cheating[outside] >= line).mean()})
+print(pd.DataFrame(rows).round(3).to_string(index=False))'''
+
+RANKING = '''rng = np.random.default_rng(0)
 rows = []
 for size in (0.05, 0.10, 0.20):
     n = int(len(y) * size)
-    draws = [waits[order[:n]][rng.integers(0, n, n)].mean() for _ in range(1000)]
-    low, high = np.quantile(draws, [0.025, 0.975])
-    rows.append({"Feed shows top": f"{size:.0%}", "Really waited 100+": waits[order[:n]].mean(),
-                 "95% low": low, "95% high": high, "Random feed": waits.mean()})
+    for name, scores in honest_scores.items():
+        top = waits[np.argsort(-scores)[:n]]
+        draws = [top[rng.integers(0, n, n)].mean() for _ in range(1000)]
+        low, high = np.quantile(draws, [0.025, 0.975])
+        rows.append({"Ranking model": name, "Feed shows top": f"{size:.0%}", "Really waited 100+": top.mean(),
+                     "95% low": low, "95% high": high, "Random feed": waits.mean()})
 print(pd.DataFrame(rows).round(3).to_string(index=False))'''
 
 
@@ -98,9 +116,13 @@ def cells():
            "similar animals, so splitting them across train and test would make the scores look better than they are."),
         code(TRAIN),
         md("## The data"), code(LOOK),
-        md("## Where the model is right and wrong\n\nCare costs are shown to donors, so the probabilities have "
+        md("## Where the sponsor feed is right and wrong\n\nThese charts use the feed's own model (see the next section). Care costs are shown to donors, so the probabilities have "
            "to be calibrated, not only well ordered."),
         code(ERRORS),
+        md("## Can a lister cheat?\n\nLong waits earn sponsorship, so a dishonest lister could post a worse listing on purpose. "
+           "Here every listing loses its photos, videos, name and description. With a model that uses every fact, that pays. "
+           "The sponsor feed uses a second model that never sees anything a lister can make worse, so it gains nothing."),
+        code(GAMING),
         md("## Does the feed find the right animals?\n\nOf the animals at the top of the feed, how many really "
            "waited 100+ days, against a feed in random order?"),
         code(RANKING),

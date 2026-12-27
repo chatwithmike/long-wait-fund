@@ -85,7 +85,7 @@
 
   (async function () {
     try {
-      loaded = await App.loadModel();
+      loaded = await App.loadModel("model");
       fill(loaded.spec);
       form.querySelector("button[type=submit]").disabled = false;
     } catch (error) {

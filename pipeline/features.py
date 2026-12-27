@@ -17,6 +17,13 @@ NUMERIC_FIELDS = [
 ]
 TEXT_FIELDS = ["Name", "Description"]
 FEATURES = NUMERIC_FIELDS + ["is_mixed", "has_name", "description_length", "description_words"]
+# What a lister can make worse on purpose. The sponsor feed ignores these, so stripping a
+# listing of photos or text can never move an animal up the queue for donations.
+LISTER_CONTROLLED = [
+    "Fee", "PhotoAmt", "VideoAmt", "Vaccinated", "Dewormed", "Sterilized",
+    "has_name", "description_length", "description_words",
+]
+FEED_FEATURES = [f for f in FEATURES if f not in LISTER_CONTROLLED]
 # Code-valued columns, one-hot encoded by the logistic-regression baseline.
 CATEGORICAL = [
     "Type", "Breed1", "Breed2", "Gender", "Color1", "Color2", "Color3", "MaturitySize",

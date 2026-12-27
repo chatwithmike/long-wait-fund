@@ -6,7 +6,7 @@ import pytest
 
 import train
 from export import evaluate_model, export_model
-from features import COLUMNS, FEATURES, featurize
+from features import COLUMNS, FEATURES, FEED_FEATURES, LISTER_CONTROLLED, featurize
 from make_placeholder_data import make
 
 
@@ -42,12 +42,12 @@ def test_text_features():
 
 def test_end_to_end_outputs_are_labelled_placeholder(run):
     tmp, _, report = run
-    for path in ["web/model/model", "web/model/feature_spec", "web/demo/animals",
+    for path in ["web/model/model", "web/model/feed_model", "web/model/feature_spec", "web/demo/animals",
                  "web/tests/fixtures/predictions", "reports/metrics"]:
         assert (tmp / f"{path}_PLACEHOLDER.json").exists(), path
         assert not (tmp / f"{path}.json").exists(), path
     assert report["placeholder"] is True and "meaningless" in report["warning"]
-    assert set(report["models"]) == {"majority_class", "logistic_regression", "lightgbm"}
+    assert set(report["models"]) == {"majority_class", "logistic_regression", "lightgbm", "lightgbm_feed"}
     for model in report["models"].values():
         assert -1 <= model["quadratic_weighted_kappa"]["mean"] <= 1
         assert 0 <= model["auc_waits_100_days"]["mean"] <= 1
@@ -73,6 +73,18 @@ def test_shipped_json_reproduces_fixture(run):
     assert len(fixture["rows"]) == 200
     for row in fixture["rows"]:
         np.testing.assert_allclose(evaluate_model(model, row["features"]), row["probs"], rtol=0, atol=1e-6)
+
+
+def test_feed_model_ignores_everything_a_lister_can_make_worse(run):
+    tmp, _, _ = run
+    model = json.loads((tmp / "web/model/feed_model_PLACEHOLDER.json").read_text())
+    assert model["features"] == FEED_FEATURES
+    assert set(LISTER_CONTROLLED) < set(FEATURES) and not set(LISTER_CONTROLLED) & set(FEED_FEATURES)
+    frame = make(100, seed=4)
+    stripped = frame.assign(PhotoAmt=0, VideoAmt=0, Fee=3000, Name=None, Description=None,
+                            Vaccinated=2, Dewormed=2, Sterilized=2)
+    score = lambda df: [evaluate_model(model, r) for r in featurize(df)[FEED_FEATURES].to_numpy().tolist()]
+    assert score(frame) == score(stripped)
 
 
 def test_no_rescuer_is_on_both_sides_of_a_split():

@@ -98,7 +98,23 @@
     return [...best.values()].sort((a, b) => b.daysSaved - a.daysSaved).slice(0, limit);
   }
 
-  const api = { sanitize, candidates, suggest };
+  const FACTS = [
+    ["age", ["Age"]], ["breed", ["Breed1", "Breed2"]], ["size", ["MaturitySize"]],
+    ["coat", ["Color1", "Color2", "Color3", "FurLength"]], ["sex", ["Gender"]],
+    ["number of animals", ["Quantity"]], ["health", ["Health"]], ["location", ["State"]],
+  ];
+
+  // Facts that lengthen the predicted wait most, each swapped alone for a typical listing's value.
+  function reasons(model, spec, profile, limit = 2) {
+    const days = Scorer.score(model, spec, profile).days;
+    return FACTS.map(([fact, keys]) => {
+      const typical = Object.assign({}, profile);
+      for (const key of keys) typical[key] = spec.defaults[key];
+      return { fact, days: days - Scorer.score(model, spec, typical).days };
+    }).filter((r) => r.days >= 1).sort((a, b) => b.days - a.days).slice(0, limit);
+  }
+
+  const api = { sanitize, candidates, suggest, reasons };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Advisor = api;
 })(typeof self !== "undefined" ? self : this);
