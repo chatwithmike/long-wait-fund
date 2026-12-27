@@ -1,13 +1,31 @@
 (function () {
   "use strict";
   const { money, percent, el } = window.App;
-  const PRICE = 3;
+  const PRICE = 10;
   const form = document.getElementById("profile");
   const results = document.getElementById("results");
   const unlock = document.getElementById("unlock");
   const advice = document.getElementById("advice");
   let loaded = null;
   let current = null;
+
+  // Resolves with the amount on confirmation, or null if closed.
+  function checkout({ title, amount, max, fixed }) {
+    const dialog = document.getElementById("checkout");
+    const input = dialog.querySelector("input");
+    dialog.querySelector("h2").textContent = title;
+    input.min = Math.min(1, amount).toFixed(2);
+    input.max = (max || amount).toFixed(2);
+    input.value = amount.toFixed(2);
+    input.readOnly = Boolean(fixed);
+    dialog.returnValue = "";
+    dialog.showModal();
+    return new Promise((resolve) => {
+      dialog.addEventListener("close", () => {
+        resolve(dialog.returnValue === "pay" ? Number(input.value) : null);
+      }, { once: true });
+    });
+  }
 
   const YES_NO = [[1, "Yes"], [2, "No"], [3, "Not sure"]];
 
@@ -65,9 +83,8 @@
 
   unlock.addEventListener("click", async () => {
     const profile = current;
-    const paid = await App.checkout({ title: "Unlock the Check-up", amount: PRICE, fixed: true });
+    const paid = await checkout({ title: "Unlock the Check-up", amount: PRICE, fixed: true });
     if (paid === null || profile === null || profile !== current) return;
-    App.record({ animal: "checkup", amount: PRICE });
     unlock.hidden = true;
     const top = Advisor.suggest(loaded.model, loaded.spec, profile);
     const heading = el("h3", { tabindex: "-1" }, top.length ? "Changes that lower the predicted wait" : "No suggestions");
@@ -79,7 +96,7 @@
       : el("p", {}, "None of the changes we test lowers the predicted wait by half a day or more for this profile.");
     advice.replaceChildren(heading, body,
       el("p", { class: "meta" }, `Each change is scored on its own, so the savings do not add up. They are patterns ` +
-        `in past listings, not proof that the change causes faster adoption. Your simulated ${money(PRICE)} went to the fund.`));
+        `in past listings, not proof that the change causes faster adoption. Your simulated ${money(PRICE)} went to the waiting pets.`));
     heading.focus();
   });
 

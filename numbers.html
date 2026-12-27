@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>The numbers | Overlooked</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+<script src="income.js" defer></script>
+<script src="numbers.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="banner">Demo: payments, sponsors and adoptions are simulated</p>
+<header><span class="brand">Overlooked</span><nav aria-label="Pages"><a href="index.html">Play</a><a href="sponsor.html">Sponsor</a><a href="checkup.html">Check a listing</a><a href="numbers.html" aria-current="page">The numbers</a></nav></header>
+<main id="main">
+<p class="error" id="error" role="alert" hidden></p>
+<noscript><p class="error">This demo needs JavaScript.</p></noscript>
+<h1>What could this raise?</h1>
+<p class="lead">Change any assumption. The table shows one month's money after card fees, in the first month and after a year of steady use.</p>
+<form id="assumptions" class="panel">
+<div class="actions"><button type="button" id="cautious">Cautious</button><button type="button" id="benchmark" class="secondary">Charity benchmarks</button></div>
+<div class="grid"></div>
+</form>
+<div class="panel scroll"><table>
+<thead><tr><th scope="col">From</th><th scope="col">Month 1</th><th scope="col">Month 12</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<section class="panel">
+<h2>Where the starting numbers come from</h2>
+<ul>
+<li><strong>Published:</strong> 1.6% of visitors to charity websites give, 27% of online giving is monthly, and 71% of monthly donors are still giving after a year (M+R Benchmarks 2026, mostly large US charities). We use the 27% as the share of donors who choose monthly, which it does not measure exactly.</li>
+<li><strong>Precedent for sponsored play:</strong> the UN World Food Programme's Freerice, where sponsors pay for correct answers, says it has raised $1.8 million.</li>
+<li><strong>Our assumptions:</strong> gift sizes, games per user, the sponsor's rate, check-up sales and card fees of 3% plus RM1. A pilot should replace them.</li>
+<li><strong>Cautious</strong> cuts the giving rate to a quarter, keeps half of monthly donors for a year, sells a fifth as many check-ups and assumes no sponsor at all.</li>
+<li><strong>Hosting is RM0</strong> for this static site: the AI runs on the visitor's own device. Real payments and play checks would need a small server.</li>
+</ul>
+</section>
+<p><a href="addon.html">See the game added to another site</a></p>
+</main>
+</body>
+</html>
