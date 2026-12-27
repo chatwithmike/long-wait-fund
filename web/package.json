@@ -1,0 +1,7 @@
+{
+  "name": "long-wait-fund-web",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
