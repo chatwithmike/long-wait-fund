@@ -33,7 +33,7 @@ h2:focus, #results:focus { outline: none; }
 .pet strong { font: 700 1.25rem/1.2 Georgia, serif; margin-top: 8px; }
 .pet > span { padding: 0 8px; }
 button.pet:hover { border-color: var(--accent); background: var(--card); }
-.pet img, .card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--line); }
+.pet img, .card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 27%; background: var(--line); }
 .pet img { max-height: 44vh; }
 .waited { border-color: var(--accent); }
 .home { border-color: var(--home); }
