@@ -15,6 +15,7 @@ nav a[aria-current] { font-weight: 700; }
 h1 { line-height: 1.2; font-size: 1.6rem; }
 .panel, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
 .panel { margin-bottom: 16px; }
+summary { font-weight: 600; cursor: pointer; padding: 4px 0; }
 .cards { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .card { display: flex; flex-direction: column; }
 .card h2 { margin: 0; overflow-wrap: anywhere; }

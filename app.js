@@ -21,14 +21,15 @@
   }
 
   // Real files win; otherwise the PLACEHOLDER set. Never mixes the two.
-  async function loadModel() {
+  // name: "model" (all listing facts) or "feed_model" (only facts a lister cannot worsen).
+  async function loadModel(name) {
     let failure;
     for (const suffix of ["", "_PLACEHOLDER"]) {
       try {
         const [model, spec] = await Promise.all([
-          getJson(`model/model${suffix}.json`), getJson(`model/feature_spec${suffix}.json`),
+          getJson(`model/${name}${suffix}.json`), getJson(`model/feature_spec${suffix}.json`),
         ]);
-        if (!Array.isArray(model.trees) || model.features.join() !== spec.features.join()) {
+        if (!Array.isArray(model.trees) || !model.features.every((f) => spec.features.includes(f))) {
           throw new Error("model and feature spec do not match");
         }
         if (model.placeholder) document.getElementById("placeholder-warning").hidden = false;
@@ -67,10 +68,12 @@
   const record = (gift) => save(gifts().concat(Object.assign({ at: new Date().toISOString() }, gift)));
 
   // Resolves with the amount on confirmation, or null if closed.
-  function checkout({ title, amount, fixed }) {
+  function checkout({ title, amount, max, fixed }) {
     const dialog = document.getElementById("checkout");
     const input = dialog.querySelector("input");
     dialog.querySelector("h2").textContent = title;
+    input.min = Math.min(1, amount).toFixed(2);
+    input.max = (max || amount).toFixed(2);
     input.value = amount.toFixed(2);
     input.readOnly = Boolean(fixed);
     dialog.returnValue = "";

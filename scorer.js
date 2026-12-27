@@ -7,7 +7,7 @@
   const cleanText = (value) => (typeof value === "string" ? value.replace(SPACE, "") : "");
   const wordCount = (text) => text.split(/[ \t\n\r\f\v]+/).filter(Boolean).length;
 
-  function featurize(profile, spec) {
+  function featurize(profile, spec, features = spec.features) {
     const name = cleanText(profile.Name);
     const description = cleanText(profile.Description);
     const number = (key) => {
@@ -20,7 +20,7 @@
       description_length: Array.from(description).length,
       description_words: wordCount(description),
     };
-    return spec.features.map((f) => (f in derived ? derived[f] : number(f)));
+    return features.map((f) => (f in derived ? derived[f] : number(f)));
   }
 
   function leaf(node, x) {
@@ -55,7 +55,7 @@
     };
   }
 
-  const score = (model, spec, profile) => scoreFeatures(model, spec, featurize(profile, spec));
+  const score = (model, spec, profile) => scoreFeatures(model, spec, featurize(profile, spec, model.features));
 
   const api = { cleanText, wordCount, featurize, predictProba, scoreFeatures, score };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

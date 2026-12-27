@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 <script src="scorer.js" defer></script>
+<script src="advisor.js" defer></script>
 <script src="app.js" defer></script>
 <script src="feed.js" defer></script>
 </head>
@@ -21,6 +22,14 @@
 <noscript><p class="error">This demo needs JavaScript.</p></noscript>
 <h1>Who is likely to wait longest?</h1>
 <p>Animals are ranked by predicted wait. A gift covers the care they are expected to need while waiting.</p>
+<details class="panel">
+<summary>How this feed resists cheating</summary>
+<ul>
+<li><strong>A worse listing earns nothing.</strong> The ranking ignores photos, text, name, fee and vaccination status, so removing them cannot move an animal up.</li>
+<li><strong>Gifts stop at the need.</strong> Each animal can only receive its estimated care cost. After that it is marked fully funded and moves down.</li>
+<li><strong>Before real money moves,</strong> a live version would verify each shelter and pay it in stages while the animal is still waiting. This demo does neither.</li>
+</ul>
+</details>
 <div class="panel">
 <label for="daily-cost">Assumed care cost per animal per day (USD)</label>
 <input id="daily-cost" type="number" min="0" max="100" step="0.05" inputmode="decimal">
