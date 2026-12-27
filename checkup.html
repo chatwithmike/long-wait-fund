@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:">
+<title>Profile Check-up | Long-Wait Fund</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script src="scorer.js" defer></script>
+<script src="advisor.js" defer></script>
+<script src="app.js" defer></script>
+<script src="checkup.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="banner">Demo: simulated payments, sample data</p>
+<p class="banner warn" id="placeholder-warning" hidden>PLACEHOLDER model trained on synthetic data: every prediction on this page is meaningless.</p>
+<header><span class="brand">Long-Wait Fund</span><nav aria-label="Pages"><a href="index.html">Sponsor feed</a><a href="checkup.html" aria-current="page">Profile Check-up</a></nav></header>
+<main id="main">
+<p class="error" id="error" role="alert" hidden></p>
+<noscript><p class="error">This demo needs JavaScript.</p></noscript>
+<h1>Profile Check-up</h1>
+<p>Enter a pet's listing to get a free predicted wait. Nothing you type leaves your device.</p>
+<p id="loading">Loading the model&hellip;</p>
+<form id="profile" class="panel" novalidate>
+<div class="grid">
+<div><label for="Name">Name</label><input id="Name" name="Name" maxlength="100" autocomplete="off"></div>
+<div><label for="Type">Animal</label><select id="Type" name="Type"></select></div>
+<div><label for="Age">Age in months</label><input id="Age" name="Age" type="number" min="0" step="1" inputmode="numeric" placeholder=""></div>
+<div><label for="Breed1">Main breed</label><select id="Breed1" name="Breed1"></select></div>
+<div><label for="Breed2">Second breed</label><select id="Breed2" name="Breed2"></select></div>
+<div><label for="Gender">Sex</label><select id="Gender" name="Gender"></select></div>
+<div><label for="Color1">Main colour</label><select id="Color1" name="Color1"></select></div>
+<div><label for="Color2">Second colour</label><select id="Color2" name="Color2"></select></div>
+<div><label for="Color3">Third colour</label><select id="Color3" name="Color3"></select></div>
+<div><label for="MaturitySize">Adult size</label><select id="MaturitySize" name="MaturitySize"></select></div>
+<div><label for="FurLength">Fur length</label><select id="FurLength" name="FurLength"></select></div>
+<div><label for="Vaccinated">Vaccinated</label><select id="Vaccinated" name="Vaccinated"></select></div>
+<div><label for="Dewormed">Dewormed</label><select id="Dewormed" name="Dewormed"></select></div>
+<div><label for="Sterilized">Spayed or neutered</label><select id="Sterilized" name="Sterilized"></select></div>
+<div><label for="Health">Health</label><select id="Health" name="Health"></select></div>
+<div><label for="Quantity">Animals in this listing</label><input id="Quantity" name="Quantity" type="number" min="0" step="1" inputmode="numeric" placeholder="1"></div>
+<div><label for="Fee">Adoption fee (local currency, 0 if free)</label><input id="Fee" name="Fee" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+<div><label for="State">Location</label><select id="State" name="State"></select></div>
+<div><label for="PhotoAmt">Photos in the listing</label><input id="PhotoAmt" name="PhotoAmt" type="number" min="0" step="1" inputmode="numeric" placeholder=""></div>
+<div><label for="VideoAmt">Videos in the listing</label><input id="VideoAmt" name="VideoAmt" type="number" min="0" step="1" inputmode="numeric" placeholder=""></div>
+</div>
+<label for="Description">Description</label>
+<textarea id="Description" name="Description" rows="5" maxlength="8000"></textarea>
+<button type="submit" disabled>Predict the wait (free)</button>
+</form>
+<section id="results" class="panel" tabindex="-1" aria-labelledby="results-title" hidden>
+<h2 id="results-title">Prediction</h2>
+<p class="big" id="chance"></p>
+<p>predicted chance of waiting 100+ days, with about <strong id="days"></strong> days in care expected.</p>
+<ul class="meta" id="notes"></ul>
+<button type="button" id="unlock">Show the top 3 changes ($3, simulated)</button>
+<div id="advice"></div>
+</section>
+</main>
+<dialog id="checkout" aria-labelledby="checkout-title">
+<form method="dialog">
+<h2 id="checkout-title">Checkout</h2>
+<p><strong>Simulated checkout.</strong> No card details are asked for and no money moves.</p>
+<label for="amount">Amount (USD)</label>
+<input id="amount" type="number" min="1" max="10000" step="0.01" required>
+<div class="actions">
+<button value="pay">Confirm simulated payment</button>
+<button value="cancel" class="secondary" formnovalidate>Cancel</button>
+</div>
+</form>
+</dialog>
+</body>
+</html>
