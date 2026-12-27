@@ -218,7 +218,6 @@ def main(argv=None):
     parser.add_argument("--web-dir", type=Path, default=ROOT / "web")
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports")
     parser.add_argument("--rounds", type=int, default=300, help="boosting rounds")
-    parser.add_argument("--demo-animals", type=int, default=12)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 
@@ -255,18 +254,13 @@ def main(argv=None):
     booster = train_lgbm(x, y, args.rounds, args.seed)
     feed_booster = train_lgbm(x[FEED_FEATURES], y, args.rounds, args.seed)
 
-    # The site is public and the contest rules forbid republishing its data, so the demo
-    # animals and the browser test rows are always invented, never taken from the data file.
-    invented = make(200 + args.demo_animals, args.seed)
-    demo, sample = invented.iloc[:args.demo_animals], invented.iloc[args.demo_animals:]
+    # Rows for the browser-against-Python test are invented, so no contest rows are published for it.
+    sample = make(200, args.seed)
 
     web = args.web_dir
     write_json(web / "model" / f"model{suffix}.json", export_model(booster, FEATURES, placeholder))
     write_json(web / "model" / f"feed_model{suffix}.json", export_model(feed_booster, FEED_FEATURES, placeholder))
     write_json(web / "model" / f"feature_spec{suffix}.json", feature_spec(df, args.data, placeholder), indent=1)
-    animals = [dict(p, id=f"demo-{i + 1}") for i, p in enumerate(profiles(demo))]
-    write_json(web / "demo" / f"animals{suffix}.json",
-               {"placeholder": placeholder, "animals": animals}, indent=1)
 
     xs = featurize(sample)
     rows = [{"profile": p, "features": f, "probs": pr, "feed_probs": fp} for p, f, pr, fp in

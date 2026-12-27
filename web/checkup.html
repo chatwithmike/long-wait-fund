@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:">
-<title>Profile Check-up | Long-Wait Fund</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>Check a listing | Overlooked</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 <script src="scorer.js" defer></script>
 <script src="advisor.js" defer></script>
 <script src="app.js" defer></script>
+<script src="loader.js" defer></script>
 <script src="checkup.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<p class="banner">Demo: simulated payments, sample data</p>
+<p class="banner">Demo: payments, sponsors and adoptions are simulated</p>
 <p class="banner warn" id="placeholder-warning" hidden>PLACEHOLDER model trained on synthetic data: every prediction on this page is meaningless.</p>
-<header><span class="brand">Long-Wait Fund</span><nav aria-label="Pages"><a href="index.html">Sponsor feed</a><a href="checkup.html" aria-current="page">Profile Check-up</a></nav></header>
+<header><span class="brand">Overlooked</span><nav aria-label="Pages"><a href="index.html">Play</a><a href="sponsor.html">Sponsor</a><a href="checkup.html" aria-current="page">Check a listing</a><a href="numbers.html">The numbers</a></nav></header>
 <main id="main">
 <p class="error" id="error" role="alert" hidden></p>
 <noscript><p class="error">This demo needs JavaScript.</p></noscript>
-<h1>Profile Check-up</h1>
+<h1>Will this pet be overlooked?</h1>
 <p>Enter a pet's listing to get a free predicted wait. Nothing you type leaves your device.</p>
 <p id="loading">Loading the model&hellip;</p>
 <form id="profile" class="panel" novalidate>
@@ -54,9 +55,9 @@
 <h2 id="results-title">Prediction</h2>
 <p class="big" id="chance"></p>
 <p>predicted chance of waiting 100+ days, with about <strong id="days"></strong> days in care expected.</p>
-<p class="meta">This uses the whole listing, photos and text included. The sponsor feed ignores those, so its number can differ, and a weaker listing never earns more sponsorship.</p>
+<p class="meta">This uses the whole listing, photos and text included. The sponsor page ignores those, so its number can differ, and a weaker listing never earns more sponsorship.</p>
 <ul class="meta" id="notes"></ul>
-<button type="button" id="unlock">Show the top 3 changes ($3, simulated)</button>
+<button type="button" id="unlock">Show the top 3 changes (RM10, simulated)</button>
 <div id="advice"></div>
 </section>
 </main>
@@ -64,7 +65,7 @@
 <form method="dialog">
 <h2 id="checkout-title">Checkout</h2>
 <p><strong>Simulated checkout.</strong> No card details are asked for and no money moves.</p>
-<label for="amount">Amount (USD)</label>
+<label for="amount">Amount (RM)</label>
 <input id="amount" type="number" min="1" max="10000" step="0.01" required>
 <div class="actions">
 <button value="pay">Confirm simulated payment</button>

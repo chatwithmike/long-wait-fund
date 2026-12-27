@@ -57,7 +57,10 @@
 
   const score = (model, spec, profile) => scoreFeatures(model, spec, featurize(profile, spec, model.features));
 
-  const api = { cleanText, wordCount, featurize, predictProba, scoreFeatures, score };
+  // Most likely to wait 100+ days first: the same score the published accuracy figures use.
+  const byChance = (a, b) => b.result.chance100 - a.result.chance100 || (a.id < b.id ? -1 : 1);
+
+  const api = { byChance, cleanText, wordCount, featurize, predictProba, scoreFeatures, score };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Scorer = api;
 })(typeof self !== "undefined" ? self : this);

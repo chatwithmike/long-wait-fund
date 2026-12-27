@@ -1,4 +1,4 @@
-"""Write notebook/long_wait_fund.ipynb from the pipeline source, so the two cannot drift apart.
+"""Write notebook/overlooked.ipynb from the pipeline source, so the two cannot drift apart.
 
 `--check CSV` also runs every code cell against that file, in a temporary folder.
 """
@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "notebook" / "long_wait_fund.ipynb"
+OUT = ROOT / "notebook" / "overlooked.ipynb"
 
 FIND_DATA = '''import os
 from pathlib import Path
@@ -100,18 +100,66 @@ for size in (0.05, 0.10, 0.20):
 print(pd.DataFrame(rows).round(3).to_string(index=False))'''
 
 
+PHOTOS = '''import photos
+
+folder = DATA.parent.parent / "train_images"
+if folder.exists():
+    vectors = photos.embed([folder / f"{p}-1.jpg" for p in df["PetID"]])
+    scores = photos.compare(x, y, groups, vectors)
+    print(pd.DataFrame([{"Model": k, "AUC 100+": roc_auc_score(waits, v),
+                         "Top 10% really waited 100+": waits[np.argsort(-v)[:len(y) // 10]].mean()}
+                        for k, v in scores.items()]).round(3).to_string(index=False))
+    for name in ("All facts", "Feed facts"):
+        print(name, "- AUC gained from the photo: %.3f (95%% interval %.3f to %.3f)"
+              % photos.gain(waits, groups, scores[name + " + photo"], scores[name]))
+    print("Listings outside the top 10%% that get in by swapping their photo: %.0f%%" % (100 * photos.swap_test(x, y, groups, vectors)))
+else:
+    vectors = None
+    print("The contest photos are not attached, so this section is skipped.")'''
+
+GAME = '''import make_game
+
+photo_side = np.where(df["PhotoAmt"] > 0, 400, 0)  # the site build also checks each photo's real size
+rounds, accuracy = make_game.rounds(df, photo_side, 130, vectors)
+accuracy["Animal"] = accuracy["Type"].map({1: "Dogs", 2: "Cats"})
+accuracy["Age"] = accuracy["band"].map(dict(enumerate(["0-3 months", "4-12 months", "1-4 years", "over 4 years"])))
+print("How often the AI picks the pet that waited (a coin would get 0.5):")
+print(accuracy.pivot_table(index="Animal", columns="Age", values="ai_right").round(2).to_string())
+print("Average: %.2f, or about %.1f of 5 rounds" % (accuracy["ai_right"].mean(), 5 * accuracy["ai_right"].mean()))
+print()
+print("What the game teaches (share still waiting after 100 days):")
+print(pd.DataFrame([{"Fact": k, "First group": v["a"]["share"], "n": v["a"]["n"], "Second group": v["b"]["share"], "n ": v["b"]["n"]}
+                    for k, v in make_game.lessons(df).items()]).to_string(index=False))'''
+
+PLAYS = '''import plays
+
+print(plays.play_check_table().to_string(index=False))'''
+
+INCOME = '''rows = []
+for month in (1, 12):
+    total, drivers = plays.income_range(month)
+    low, middle, high = np.quantile(total, [0.1, 0.5, 0.9])
+    rows.append({"Month": month, "Low (10%)": low, "Middle": middle, "High (90%)": high})
+print("RM reaching animals in one month, per 1,000 monthly users, after card fees")
+print(pd.DataFrame(rows).round(0).astype(int).to_string(index=False))
+print()
+print("What matters most (rank correlation with the month-12 total):")
+print(pd.Series(drivers).sort_values(ascending=False).round(2).to_string())'''
+
+
 def cells():
     md = lambda text: ("markdown", text)
     code = lambda text: ("code", text)
     source = lambda name: code(f"%%writefile {name}\n" + (ROOT / "pipeline" / name).read_text(encoding="utf-8").rstrip())
     return [
-        md("# Long-Wait Fund: which animals will wait longest?\n\nA sponsor feed only helps if it points donors "
-           "at the animals that really wait. This notebook trains that ranking model, checks it on rescuers it "
-           "has never seen, and exports it to the JSON file the live site runs in the browser."),
+        md("# Overlooked: the daily game that funds waiting pets\n\nPlayers see two real pets and guess which one was still "
+           "waiting after 100 days. They play against an AI, then meet the pets it expects to wait longest now. This notebook trains "
+           "that AI, checks it on rescuers it has never seen, tests whether it can be cheated, builds the game's rounds and estimates the income."),
         code(FIND_DATA),
-        md("## The pipeline\n\nThe next four cells are the project's own source files, unchanged. The synthetic generator is "
-           "here because the site's demo animals are invented: no contest data is published."),
+        md("## The pipeline\n\nThe next cells are the project's own source files, unchanged. The synthetic generator only makes rows for "
+           "automated tests."),
         source("features.py"), source("export.py"), source("make_placeholder_data.py"), source("train.py"),
+        source("photos.py"), source("make_game.py"), source("plays.py"),
         md("## Train and compare with baselines\n\nFolds are grouped by rescuer. One rescuer often lists many "
            "similar animals, so splitting them across train and test would make the scores look better than they are."),
         code(TRAIN),
@@ -126,6 +174,21 @@ def cells():
         md("## Does the feed find the right animals?\n\nOf the animals at the top of the feed, how many really "
            "waited 100+ days, against a feed in random order?"),
         code(RANKING),
+        md("## Do photos help?\n\nPhoto features come from a small pretrained network, squeezed to 24 numbers inside each training fold. "
+           "The gain is measured on held-out rescuers. A photo helps, but a lister chooses it, so the last line tests what happens if a lister "
+           "swaps in another pet's photo. That is why the photo informs the game's AI, where no money is at stake, and not the sponsor ranking."),
+        code(PHOTOS),
+        md("## The game\n\nEach round pairs two pets of the same species and age band: one adopted within 30 days, one still waiting after 100. "
+           "The AI sees the photo and the cheat-resistant facts, much as a player does. Its pick comes from a fold model that saw neither pet, and rounds are drawn without checking whether it was right."),
+        code(GAME),
+        md("## Can bots drain the sponsor?\n\n**Simulated players, not real ones.** Timing rules stop simple bots and miss one that copies people. "
+           "So the money rules do the real work: one counted game a day per signed-in player, a pledge with a fixed total, and money that always goes to "
+           "the next pet in line. A cheat can release the pledge sooner but cannot raise it or point it at a chosen animal."),
+        code(PLAYS),
+        md("## What could it raise?\n\n**An estimate from assumptions, not a measurement.** Every input varies at once. The top giving rate, 1.6% of visitors, and "
+           "the range for keeping monthly donors come from M+R Benchmarks 2026 (71% after a year), mostly large US charities. "
+           "Half the draws have no game sponsor at all."),
+        code(INCOME),
         md("## Limits\n\n- Adoption speed 4 means \"100 days or more\", so long waits and their costs are underestimated.\n"
            "- Photo and description effects are correlations in past listings. They do not prove that a change shortens a wait.\n"
            "- The listings come from one Malaysian site and may not carry over to other countries."),

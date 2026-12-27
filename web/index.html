@@ -3,55 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:">
-<title>Sponsor feed | Long-Wait Fund</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>Overlooked: the daily game that funds waiting pets</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 <script src="scorer.js" defer></script>
 <script src="advisor.js" defer></script>
 <script src="app.js" defer></script>
-<script src="feed.js" defer></script>
+<script src="loader.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="daily.js" defer></script>
+<script src="funds.js" defer></script>
+<script src="lessons.js" defer></script>
+<script src="shared.js" defer></script>
+<script src="game.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<p class="banner">Demo: simulated payments, sample data</p>
+<p class="banner" data-t="demo">Demo: payments, sponsors and adoptions are simulated</p>
 <p class="banner warn" id="placeholder-warning" hidden>PLACEHOLDER model trained on synthetic data: every prediction on this page is meaningless.</p>
-<header><span class="brand">Long-Wait Fund</span><nav aria-label="Pages"><a href="index.html" aria-current="page">Sponsor feed</a><a href="checkup.html">Profile Check-up</a></nav></header>
+<header><span class="brand">Overlooked</span><nav aria-label="Pages"><a href="index.html" data-t="nav_play" aria-current="page">Play</a><a href="sponsor.html" data-t="nav_sponsor">Sponsor</a><a href="checkup.html" data-t="nav_checkup">Check a listing</a><a href="numbers.html" data-t="nav_numbers">The numbers</a></nav><button type="button" class="secondary small" id="language" lang="ms">Bahasa Melayu</button></header>
 <main id="main">
 <p class="error" id="error" role="alert" hidden></p>
 <noscript><p class="error">This demo needs JavaScript.</p></noscript>
-<h1>Who is likely to wait longest?</h1>
-<p>Animals are ranked by predicted wait. A gift covers the care they are expected to need while waiting.</p>
-<details class="panel">
-<summary>How this feed resists cheating</summary>
-<ul>
-<li><strong>A worse listing earns nothing.</strong> The ranking ignores photos, text, name, fee and vaccination status, so removing them cannot move an animal up.</li>
-<li><strong>Gifts stop at the need.</strong> Each animal can only receive its estimated care cost. After that it is marked fully funded and moves down.</li>
-<li><strong>Before real money moves,</strong> a live version would verify each shelter and pay it in stages while the animal is still waiting. This demo does neither.</li>
-</ul>
-</details>
-<div class="panel">
-<label for="daily-cost">Assumed care cost per animal per day (USD)</label>
-<input id="daily-cost" type="number" min="0" max="100" step="0.05" inputmode="decimal">
-<p class="meta">An assumption you can change, not a measured figure. Cost = expected days &times; daily cost &times; number of animals. Waits of 100+ days are counted as 100, so those costs are a low estimate.</p>
-<p>Sponsored in this browser (simulated): <strong id="total">$0.00</strong>
-<button type="button" id="reset" class="secondary">Clear simulated gifts</button></p>
-</div>
-<p id="loading">Loading the model&hellip;</p>
+<h1 data-t="title">Who got overlooked?</h1>
+<p class="lead" data-t="intro">Two real pets. One was adopted within a month. The other was still waiting after 100 days. Tap the one you think is still waiting.</p>
+<p id="loading">Loading&hellip;</p>
 <p class="visually-hidden" id="announce" role="status"></p>
-<ul class="cards" id="feed"></ul>
+<div id="stage"></div>
 </main>
-<dialog id="checkout" aria-labelledby="checkout-title">
-<form method="dialog">
-<h2 id="checkout-title">Checkout</h2>
-<p><strong>Simulated checkout.</strong> No card details are asked for and no money moves.</p>
-<label for="amount">Amount (USD)</label>
-<input id="amount" type="number" min="1" max="10000" step="0.01" required>
-<div class="actions">
-<button value="pay">Confirm simulated payment</button>
-<button value="cancel" class="secondary" formnovalidate>Cancel</button>
-</div>
-</form>
-</dialog>
+<footer><p class="meta" data-t="credit">Pet photos and details: PetFinder.my, used to demonstrate this entry. These are past listings, not pets you can adopt today.</p></footer>
 </body>
 </html>

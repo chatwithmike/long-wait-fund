@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>Sponsor | Overlooked</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script src="scorer.js" defer></script>
+<script src="advisor.js" defer></script>
+<script src="app.js" defer></script>
+<script src="loader.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="daily.js" defer></script>
+<script src="funds.js" defer></script>
+<script src="shared.js" defer></script>
+<script src="sponsor.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="banner" data-t="demo">Demo: payments, sponsors and adoptions are simulated</p>
+<p class="banner warn" id="placeholder-warning" hidden>PLACEHOLDER model trained on synthetic data: every prediction on this page is meaningless.</p>
+<header><span class="brand">Overlooked</span><nav aria-label="Pages"><a href="index.html" data-t="nav_play">Play</a><a href="sponsor.html" data-t="nav_sponsor" aria-current="page">Sponsor</a><a href="checkup.html" data-t="nav_checkup">Check a listing</a><a href="numbers.html" data-t="nav_numbers">The numbers</a></nav><button type="button" class="secondary small" id="language" lang="ms">Bahasa Melayu</button></header>
+<main id="main">
+<p class="error" id="error" role="alert" hidden></p>
+<noscript><p class="error">This demo needs JavaScript.</p></noscript>
+<h1 data-t="sponsor_title">They are likely to wait the longest</h1>
+<p class="lead" data-t="sponsor_intro">The AI puts the pets most likely to be overlooked first. Give monthly, and when your pet is adopted your support moves to the next one.</p>
+<p id="loading">Loading&hellip;</p>
+<section class="panel" aria-labelledby="yours-title">
+<h2 id="yours-title" data-t="yours">Your pets</h2>
+<p class="note" id="announce" role="status"></p>
+<div id="yours"></div>
+</section>
+<ul class="cards" id="feed"></ul>
+<details class="panel">
+<summary data-t="fair_title">Why you can trust the order</summary>
+<ul>
+<li data-t="fair_1"></li><li data-t="fair_2"></li><li data-t="fair_3"></li><li data-t="fair_4"></li>
+</ul>
+</details>
+<button type="button" id="reset" class="secondary" data-t="reset">Clear my demo data</button>
+</main>
+<dialog id="checkout" aria-labelledby="checkout-title">
+<form method="dialog">
+<h2 id="checkout-title">Checkout</h2>
+<p data-t="simulated">Simulated checkout. No card details, no money moves.</p>
+<fieldset><legend data-t="choose">Each month</legend><div class="choices"></div></fieldset>
+<div class="actions">
+<button value="pay" data-t="confirm">Confirm (simulated)</button>
+<button value="cancel" class="secondary" formnovalidate data-t="close">Close</button>
+</div>
+</form>
+</dialog>
+<footer><p class="meta" data-t="credit">Pet photos and details: PetFinder.my, used to demonstrate this entry. These are past listings, not pets you can adopt today.</p></footer>
+</body>
+</html>

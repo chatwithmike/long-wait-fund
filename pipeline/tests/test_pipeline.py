@@ -42,7 +42,7 @@ def test_text_features():
 
 def test_end_to_end_outputs_are_labelled_placeholder(run):
     tmp, _, report = run
-    for path in ["web/model/model", "web/model/feed_model", "web/model/feature_spec", "web/demo/animals",
+    for path in ["web/model/model", "web/model/feed_model", "web/model/feature_spec",
                  "web/tests/fixtures/predictions", "reports/metrics"]:
         assert (tmp / f"{path}_PLACEHOLDER.json").exists(), path
         assert not (tmp / f"{path}.json").exists(), path
@@ -94,7 +94,7 @@ def test_no_rescuer_is_on_both_sides_of_a_split():
         assert not set(groups[fit]) & set(groups[held_out])
 
 
-def test_contest_data_never_reaches_the_published_site(tmp_path):
+def test_training_never_publishes_contest_rows(tmp_path):
     df = make(700, seed=1)
     df["Name"], df["Description"] = "SECRETNAME", "SECRETTEXT call 012-345"
     df["PetID"] = df["PetID"].str.replace("PLACEHOLDER", "SECRETPET")
@@ -105,11 +105,9 @@ def test_contest_data_never_reaches_the_published_site(tmp_path):
     train.main(["--data", str(csv), "--web-dir", str(tmp_path / "web"),
                 "--reports-dir", str(tmp_path / "reports"), "--rounds", "5"])
     published = list((tmp_path / "web").rglob("*.json"))
-    assert (tmp_path / "web/demo/animals.json") in published
+    assert published and not (tmp_path / "web/demo").exists()
     for path in published:
         assert "SECRET" not in path.read_text(encoding="utf-8"), path
-    animals = json.loads((tmp_path / "web/demo/animals.json").read_text(encoding="utf-8"))["animals"]
-    assert animals and all(a["Age"] != 199 for a in animals)
 
 
 def test_missing_columns_are_refused(tmp_path):
